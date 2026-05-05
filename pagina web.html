@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Portal Académico - Universidad Galileo</title>
+    <!-- FontAwesome para los iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            /* Paleta de colores Dark con acento Verde Claro */
+            --bg-dark: #050505;
+            --card-bg: #121214;
+            --accent-green: #90EE90; /* Verde solicitado */
+            --accent-green-alpha: rgba(144, 238, 144, 0.1);
+            --text-main: #f0f0f0;
+            --text-muted: #808080;
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 420px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        /* Header con botón de menú */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 10px 5px;
+        }
+
+        .brand-icon {
+            color: var(--accent-green);
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Estilos del Menú Desplegable */
+        .menu-container {
+            position: relative;
+        }
+
+        .menu-toggle {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--accent-green);
+            width: 45px;
+            height: 45px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .menu-toggle:hover {
+            background: var(--accent-green-alpha);
+            border-color: var(--accent-green);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: rgba(18, 18, 20, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            width: 180px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 100;
+            transform-origin: top right;
+            animation: menuIn 0.3s ease forwards;
+        }
+
+        .dropdown-menu.active {
+            display: flex;
+        }
+
+        .dropdown-item {
+            padding: 12px 15px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent-green);
+        }
+
+        @keyframes menuIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Bento Grid */
+        .bento-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-auto-rows: minmax(100px, auto);
+            gap: 16px;
+        }
+
+        .bento-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 32px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .bento-card:hover {
+            border-color: var(--accent-green);
+            background: #1a1a1c;
+            transform: translateY(-5px);
+        }
+
+        /* Reloj Bento Card */
+        .card-clock {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #121214 0%, #1a1a1c 100%);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px;
+        }
+
+        .clock-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .time-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-green);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date-display {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-transform: capitalize;
+        }
+
+        .card-wide {
+            grid-column: span 2;
+            flex-direction: row;
+            align-items: center;
+            height: 100px;
+        }
+
+        .icon-circle {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-green-alpha);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-green);
+            font-size: 1.1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .bento-card:hover .icon-circle {
+            background: var(--accent-green);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px rgba(144, 238, 144, 0.4);
+        }
+
+        .card-info span {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .card-info small {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Perfil Estilo 'Island' */
+        .user-island {
+            background: #121214;
+            padding: 12px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 10px;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-photo {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-green);
+            object-fit: cover;
+        }
+
+        .user-data h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .user-data p {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Estilo actualizado para el botón de salida como enlace */
+        .btn-exit {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            text-decoration: none;
+            background: #1a1a1c;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-exit:hover {
+            background: #ff4d4d;
+            color: white;
+            transform: rotate(-15deg);
+        }
+
+        /* Animación suave de carga */
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-wrapper > * {
+            animation: reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- Encabezado con Menú -->
+        <header>
+            <div class="header-content">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </div>
+                <h1>Mi Portal</h1>
+                <p>Universidad Galileo</p>
+            </div>
+            
+            <div class="menu-container">
+                <button class="menu-toggle" onclick="toggleMenu()" title="Menú de opciones">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+                <div class="dropdown-menu" id="mainMenu">
+                    <a href="#" class="dropdown-item"><i class="fa-solid fa-calendar-days"></i> Horario</a>
+                    <a href="#" class="dropdown-item"><i class="fa-solid fa-chart-line"></i> Mis Notas</a>
+                    <a href="#" class="dropdown-item"><i class="fa-solid fa-gear"></i> Ajustes</a>
+                    <a href="#" class="dropdown-item"><i class="fa-solid fa-circle-question"></i> Ayuda</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Bento Grid Principal -->
+        <main class="bento-container">
+            
+            <!-- Reloj y Fecha -->
+            <div class="bento-card card-clock">
+                <div class="clock-content">
+                    <div id="timeDisplay" class="time-display">00:00:00</div>
+                    <div id="dateDisplay" class="date-display">...</div>
+                </div>
+                <div class="icon-circle">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+            </div>
+
+            <!-- Ir a mi Web -->
+            <a href="#" class="bento-card card-wide">
+                <div class="icon-circle">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <div class="card-info" style="margin-left: 15px;">
+                    <span>Ir a mi Web</span>
+                    <small>Portal institucional y trámites</small>
+                </div>
+            </a>
+
+            <!-- Mi U -->
+            <a href="https://www.galileo.edu/" target="_blank" class="bento-card">
+                <div class="icon-circle">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="card-info">
+                    <span>Mi U</span>
+                    <small>Campus Virtual</small>
+                </div>
+            </a>
+
+            <!-- Mi Video -->
+            <a href="#" class="bento-card">
+                <div class="icon-circle">
+                    <i class="fa-solid fa-circle-play"></i>
+                </div>
+                <div class="card-info">
+                    <span>Mi Video</span>
+                    <small>Clases en vivo</small>
+                </div>
+            </a>
+
+        </main>
+
+        <!-- Sección de Perfil -->
+        <footer class="user-island">
+            <div class="user-meta">
+                <img src="https://ui-avatars.com/api/?name=Pablo+Zapeta&background=90EE90&color=000" alt="Foto de Perfil" class="user-photo">
+                <div class="user-data">
+                    <h4>Pablo Zapeta</h4>
+                    <p>Carné: 26001063</p>
+                </div>
+            </div>
+            <!-- Botón de salida redirige a galileo.edu -->
+            <a href="https://www.galileo.edu/" class="btn-exit" title="Cerrar Sesión">
+                <i class="fa-solid fa-power-off"></i>
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        // Lógica para el menú desplegable
+        function toggleMenu() {
+            const menu = document.getElementById('mainMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Lógica para el Reloj Real-Time
+        function updateClock() {
+            const now = new Date();
+            
+            // Formatear hora: hh:mm:ss
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            document.getElementById('timeDisplay').textContent = timeString;
+            
+            // Formatear fecha
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('es-GT', options);
+            document.getElementById('dateDisplay').textContent = dateString;
+        }
+
+        // Iniciar reloj
+        setInterval(updateClock, 1000);
+        updateClock(); // Carga inicial
+
+        // Cerrar menú si se hace clic fuera
+        window.onclick = function(event) {
+            if (!event.target.closest('.menu-container')) {
+                const menu = document.getElementById('mainMenu');
+                if (menu.classList.contains('active')) {
+                    menu.classList.remove('active');
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
